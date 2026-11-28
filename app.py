@@ -5,12 +5,11 @@ import pyotp
 import qrcode
 import io
 import base64
-import ssl # Added for SSL bypass
 from datetime import datetime
 from functools import wraps
 from flask import Flask, request, session, redirect, url_for, render_template_string
-import pymysql # Switched to pymysql for Vercel compatibility
-import pymysql.cursors
+import MySQLdb
+import MySQLdb.cursors
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -23,24 +22,18 @@ DB_CONFIG = {
     'user': os.environ.get('DB_USER', 'avnadmin'),
     'password': os.getenv('DB_PASSWORD'),  
     'database': os.environ.get('DB_NAME', 'defaultdb'),
-    'port': 16380
+    'port': int(os.environ.get('DB_PORT', 16380))
 }
 PEPPER = "school_mvp_pepper_2024"
 
 def get_db():
-    # Bypass SSL verification for Vercel
-    context = ssl.create_default_context()
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE
-    
-    return pymysql.connect(
+    return MySQLdb.connect(
         host=DB_CONFIG['host'],
         user=DB_CONFIG['user'],
-        password=DB_CONFIG['password'],
-        database=DB_CONFIG['database'],
+        passwd=DB_CONFIG['password'],
+        db=DB_CONFIG['database'],
         port=DB_CONFIG['port'],
-        ssl=context,
-        cursorclass=pymysql.cursors.DictCursor
+        ssl_mode="DISABLED"
     )
 
 def log_action(user_id, action):

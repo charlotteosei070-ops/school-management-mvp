@@ -4,4 +4,4 @@ pyotp
 qrcode
 pillow
 python-dotenv
-pymysql
+mysqlclient
