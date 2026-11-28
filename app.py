@@ -459,7 +459,7 @@ def verify_2fa():
 
         if user and user['totp_secret']:
             totp = pyotp.TOTP(user['totp_secret'])
-            if totp.verify(otp):
+            if totp.verify(otp, valid_window=1):
                 session['user_id'] = session.pop('pending_2fa_user_id')
                 session['username'] = session.pop('pending_2fa_username')
                 session['role'] = session.pop('pending_2fa_role')
