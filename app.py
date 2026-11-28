@@ -11,6 +11,8 @@ from flask import Flask, request, session, redirect, url_for, render_template_st
 import MySQLdb
 import MySQLdb.cursors
 from dotenv import load_dotenv
+import pymysql
+import pymysql.cursors
 
 load_dotenv()
 
@@ -27,15 +29,15 @@ DB_CONFIG = {
 PEPPER = "school_mvp_pepper_2024"
 
 def get_db():
-    return MySQLdb.connect(
+    return pymysql.connect(
         host=DB_CONFIG['host'],
         user=DB_CONFIG['user'],
-        passwd=DB_CONFIG['password'],
-        db=DB_CONFIG['database'],
+        password=DB_CONFIG['password'],
+        database=DB_CONFIG['database'],
         port=DB_CONFIG['port'],
-        ssl_mode="DISABLED"
+        ssl={"ssl": {}}  # <--- THIS TELLS PYMYSQL TO USE A BLANK SSL CERT
     )
-
+    
 def log_action(user_id, action):
     conn = get_db()
     cursor = conn.cursor()
