@@ -5,11 +5,12 @@ import pyotp
 import qrcode
 import io
 import base64
+import ssl # Added for SSL bypass
 from datetime import datetime
 from functools import wraps
 from flask import Flask, request, session, redirect, url_for, render_template_string
-import pymysql
-import pymysql.cursors 
+import pymysql # Switched to pymysql for Vercel compatibility
+import pymysql.cursors
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -22,21 +23,23 @@ DB_CONFIG = {
     'user': os.environ.get('DB_USER', 'avnadmin'),
     'password': os.getenv('DB_PASSWORD'),  
     'database': os.environ.get('DB_NAME', 'defaultdb'),
-    'port': 16380,
-    'ssl_disabled': False,
-    'ssl_verify_cert': False # <--- ADD THIS LINE
+    'port': 16380
 }
 PEPPER = "school_mvp_pepper_2024"
 
 def get_db():
+    # Bypass SSL verification for Vercel
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    
     return pymysql.connect(
         host=DB_CONFIG['host'],
         user=DB_CONFIG['user'],
         password=DB_CONFIG['password'],
         database=DB_CONFIG['database'],
         port=DB_CONFIG['port'],
-        ssl_verify_cert=False,
-        ssl_disabled=False,
+        ssl=context,
         cursorclass=pymysql.cursors.DictCursor
     )
 
@@ -386,7 +389,7 @@ def register():
             )
             conn.commit()
             return "<div class='text-center'><h4 class='text-success'>Registration Successful!</h4><a href='/dashboard' class='btn btn-primary mt-3'>Go to Dashboard</a></div>"
-        except mysql.connector.Error as err:
+        except Exception as err:
             return f"<div class='text-center text-danger'>Registration failed: {err}</div>"
         finally:
             cursor.close()
@@ -423,7 +426,7 @@ def login():
     password = request.form['password']
 
     conn = get_db()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT * FROM users WHERE username = %s AND deleted_at IS NULL", (username,))
     user = cursor.fetchone()
     cursor.close()
@@ -454,7 +457,7 @@ def verify_2fa():
     if request.method == 'POST':
         otp = request.form['otp']
         conn = get_db()
-        cursor = conn.cursor(dictionary=True)
+        cursor = conn.cursor()
         cursor.execute("SELECT totp_secret FROM users WHERE id = %s", (session['pending_2fa_user_id'],))
         user = cursor.fetchone()
         cursor.close()
@@ -518,7 +521,7 @@ def setup_2fa():
 @role_required('admin')
 def security_vault():
     conn = get_db()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT id, username, salt, password_hash FROM users WHERE deleted_at IS NULL")
     users = cursor.fetchall()
     cursor.close()
@@ -756,7 +759,7 @@ def dashboard():
 @role_required('admin')
 def admin_users():
     conn = get_db()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT id, username, role, deleted_at FROM users WHERE deleted_at IS NULL")
     users = cursor.fetchall()
     cursor.execute("SELECT id, username, role, deleted_at FROM users WHERE deleted_at IS NOT NULL")
