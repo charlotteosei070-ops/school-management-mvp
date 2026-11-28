@@ -8,7 +8,8 @@ import base64
 from datetime import datetime
 from functools import wraps
 from flask import Flask, request, session, redirect, url_for, render_template_string
-import mysql.connector
+import pymysql
+import pymysql.cursors 
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -28,7 +29,16 @@ DB_CONFIG = {
 PEPPER = "school_mvp_pepper_2024"
 
 def get_db():
-    return mysql.connector.connect(**DB_CONFIG)
+    return pymysql.connect(
+        host=DB_CONFIG['host'],
+        user=DB_CONFIG['user'],
+        password=DB_CONFIG['password'],
+        database=DB_CONFIG['database'],
+        port=DB_CONFIG['port'],
+        ssl_verify_cert=False,
+        ssl_disabled=False,
+        cursorclass=pymysql.cursors.DictCursor
+    )
 
 def log_action(user_id, action):
     conn = get_db()

@@ -5,3 +5,4 @@ pyotp
 qrcode
 pillow
 python-dotenv
+pymysql
