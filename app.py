@@ -35,9 +35,9 @@ def get_db():
         password=DB_CONFIG['password'],
         database=DB_CONFIG['database'],
         port=DB_CONFIG['port'],
-        ssl={"ssl": {}}  # <--- THIS TELLS PYMYSQL TO USE A BLANK SSL CERT
+        ssl={"ssl": {}}  # This tells PyMySQL to use a blank SSL cert for Aiven
     )
-    
+
 def log_action(user_id, action):
     conn = get_db()
     cursor = conn.cursor()
