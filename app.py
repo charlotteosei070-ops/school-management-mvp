@@ -17,7 +17,6 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = 'replace_with_a_random_secret_key'
 
-# DATABASE CONFIGURATION
 DB_CONFIG = {
     'host': os.environ.get('DB_HOST', 'mysql-f55ad75-charlotteosei070-a506.h.aivencloud.com'),
     'user': os.environ.get('DB_USER', 'avnadmin'),
@@ -27,7 +26,6 @@ DB_CONFIG = {
 }
 PEPPER = "school_mvp_pepper_2024"
 
-# THE ULTIMATE FIX FOR VERCEL: Force PyMySQL to ignore the SSL certificate
 def get_db():
     return pymysql.connect(
         host=DB_CONFIG['host'],
@@ -35,7 +33,7 @@ def get_db():
         password=DB_CONFIG['password'],
         database=DB_CONFIG['database'],
         port=DB_CONFIG['port'],
-        ssl_disabled=True, # Bypass SSL entirely
+        ssl={"ssl": {}}, # This is the correct way to bypass SSL in PyMySQL
         cursorclass=pymysql.cursors.DictCursor
     )
 
