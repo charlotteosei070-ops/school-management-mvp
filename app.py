@@ -22,7 +22,8 @@ DB_CONFIG = {
     'password': os.getenv('DB_PASSWORD'),  
     'database': os.environ.get('DB_NAME', 'defaultdb'),
     'port': 16380,
-    'ssl_disabled': False
+    'ssl_disabled': False,
+    'ssl_verify_cert': False # <--- ADD THIS LINE
 }
 PEPPER = "school_mvp_pepper_2024"
 
