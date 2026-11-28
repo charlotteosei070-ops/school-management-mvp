@@ -8,11 +8,9 @@ import base64
 from datetime import datetime
 from functools import wraps
 from flask import Flask, request, session, redirect, url_for, render_template_string
-import MySQLdb
-import MySQLdb.cursors
-from dotenv import load_dotenv
 import pymysql
 import pymysql.cursors
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -35,7 +33,8 @@ def get_db():
         password=DB_CONFIG['password'],
         database=DB_CONFIG['database'],
         port=DB_CONFIG['port'],
-        ssl={"ssl": {}}  # This tells PyMySQL to use a blank SSL cert for Aiven
+        ssl={"ssl": {}},
+        cursorclass=pymysql.cursors.DictCursor
     )
 
 def log_action(user_id, action):
